@@ -30,7 +30,11 @@ function addDays(key, days) {
   return toKey(date);
 }
 
-const formatDate = (key) => toDate(key).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+function formatDate(key) {
+  const date = toDate(key);
+  const weekday = date.toLocaleDateString('ko-KR', { weekday: 'short' });
+  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday})`;
+}
 
 // 오늘 아직 안 썼어도 어제까지 이어졌으면 연속 기록으로 센다.
 function countStreak(dates) {
@@ -49,6 +53,9 @@ function renderSummary(dates) {
 function renderGrass(lengths) {
   const weeks = Math.min(MAX_WEEKS, Math.max(1, Math.floor(($('grass').clientWidth + 3) / COLUMN_WIDTH)));
   const first = addDays(today, -toDate(today).getDay() - (weeks - 1) * 7);
+  const firstYear = toDate(first).getFullYear();
+  const lastYear = toDate(today).getFullYear();
+  $('years').textContent = firstYear === lastYear ? `${lastYear}년` : `${firstYear}–${lastYear}년`;
   const cells = [];
   const months = [];
   let lastLabel = -Infinity;
