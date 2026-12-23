@@ -1,4 +1,4 @@
-const api = window.bookGrass;
+const api = window.readit;
 const $ = (id) => document.getElementById(id);
 
 const COLUMN_WIDTH = 17; // style.css의 --cell + --gap
