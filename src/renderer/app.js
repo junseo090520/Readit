@@ -89,6 +89,7 @@ function renderGrass(lengths) {
 }
 
 function renderDay() {
+  $('write').hidden = selected !== today;
   $('day-title').textContent = selected === today ? `오늘, ${formatDate(selected)}` : formatDate(selected);
   const items = reports.filter((report) => report.date === selected).map((report) => {
     const button = Object.assign(document.createElement('button'), { type: 'button', textContent: report.title });
@@ -98,7 +99,7 @@ function renderDay() {
     return item;
   });
   if (!items.length) {
-    items.push(Object.assign(document.createElement('li'), { className: 'empty', textContent: '아직 쓴 독후감이 없어요.' }));
+    items.push(Object.assign(document.createElement('li'), { className: 'empty', textContent: selected === today ? '아직 쓴 독후감이 없어요.' : '이날 쓴 독후감이 없어요.' }));
   }
   $('day-list').replaceChildren(...items);
 }
@@ -118,7 +119,8 @@ function select(key) {
 }
 
 // 쓰던 글은 저장하기 전에 나가거나 앱이 꺼져도 남도록 따로 보관한다.
-const draftKey = () => `draft:${editing.id ?? editing.date}`;
+// 새 글의 초안은 날짜와 묶지 않아 자정이 지나도 이어서 쓸 수 있다.
+const draftKey = () => `draft:${editing.id ?? 'new'}`;
 
 function readDraft() {
   try {
@@ -139,12 +141,16 @@ function disarmRemove() {
 
 function openEditor(report) {
   editing = { id: report.id, date: report.date };
-  const { title = '', body = '' } = readDraft() ?? report;
+  const readOnly = report.date !== today;
+  const { title = '', body = '' } = (readOnly ? null : readDraft()) ?? report;
   $('book').value = title;
   $('body').value = body;
   $('editor-date').textContent = formatDate(report.date);
   $('error').textContent = '';
-  $('remove').hidden = !report.id;
+  $('book').readOnly = readOnly;
+  $('body').readOnly = readOnly;
+  $('save').hidden = readOnly;
+  $('remove').hidden = readOnly || !report.id;
   disarmRemove();
   showLength();
   $('home').hidden = true;
@@ -164,10 +170,12 @@ async function finishEditing(action) {
   try {
     reports = await action();
   } catch (error) {
-    $('error').textContent = `저장하지 못했어요. ${error.message.replace(/^Error invoking remote method '.*?': (Error: )?/, '')}`;
+    $('error').textContent = `${error.message.replace(/^Error invoking remote method '.*?': (Error: )?/, '')}`;
     return;
   }
   localStorage.removeItem(key);
+  today = toKey(new Date());
+  selected = today;
   closeEditor();
 }
 
@@ -193,6 +201,7 @@ $('editor').addEventListener('input', () => {
 });
 $('editor').addEventListener('submit', (event) => {
   event.preventDefault();
+  if ($('body').readOnly) return;
   const title = $('book').value.trim();
   const body = $('body').value.trim();
   if (!title || !body) {
@@ -200,7 +209,7 @@ $('editor').addEventListener('submit', (event) => {
     (title ? $('body') : $('book')).focus();
     return;
   }
-  const report = { ...editing, title, body };
+  const report = { id: editing.id, title, body };
   finishEditing(() => api.saveReport(report));
 });
 $('editor').addEventListener('keydown', (event) => {
