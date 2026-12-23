@@ -1,9 +1,9 @@
 :root {
-  --paper: #fff0a6;
-  --band: #ddc983;
-  --ink: #3a3420;
-  --ink-soft: #71673f;
-  --line: rgba(90, 70, 0, 0.18);
+  --paper: #f5faf9;
+  --band: #cfe3e1;
+  --ink: #1d2f30;
+  --ink-soft: #506769;
+  --line: rgba(20, 70, 75, 0.18);
   --leaf: #2f6b34;
   --cell: 14px;
   --gap: 3px;
@@ -52,7 +52,7 @@ h1 { font-size: 13px; font-weight: 700; }
   grid-auto-columns: var(--cell);
   gap: var(--gap);
 }
-.cell { padding: 0; border-radius: 3px; background: rgba(110, 85, 0, 0.13); }
+.cell { padding: 0; border-radius: 3px; background: rgba(20, 80, 85, 0.13); }
 .cell[data-level='1'] { background: #a9cf5f; }
 .cell[data-level='2'] { background: #74b04a; }
 .cell[data-level='3'] { background: #458a3c; }
@@ -67,7 +67,7 @@ h2 { font-size: 14px; }
 #write:hover, #save:hover { background: #24562a; }
 #day-list { flex: 1; overflow-y: auto; list-style: none; padding: 0; margin-top: 5px; }
 #day-list button { width: 100%; padding: 3px 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#day-list button:hover { background: rgba(110, 85, 0, 0.1); }
+#day-list button:hover { background: rgba(20, 80, 85, 0.1); }
 .empty { color: var(--ink-soft); padding: 3px 0; }
 
 #editor { gap: 7px; }
@@ -76,7 +76,7 @@ h2 { font-size: 14px; }
 #editor-date { margin-left: auto; }
 #length { margin-right: auto; }
 #back, #remove { padding: 3px 8px; margin-left: -8px; }
-#back:hover, #remove:hover { background: rgba(110, 85, 0, 0.1); }
+#back:hover, #remove:hover { background: rgba(20, 80, 85, 0.1); }
 #remove { color: #97341f; }
 #book-row { display: flex; gap: 10px; border-bottom: 1px solid var(--line); }
 #book, #pages, #body { width: 100%; border: 0; background: none; outline-offset: 3px; user-select: text; }

@@ -68,7 +68,7 @@ function createWidget() {
     maximizable: false,
     fullscreenable: false,
     alwaysOnTop: settings.pinned === true,
-    backgroundColor: '#fff0a6',
+    backgroundColor: '#f5faf9',
     webPreferences: { preload: path.join(__dirname, '../preload.js') },
   });
   widget.setBounds(start);
