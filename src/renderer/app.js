@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const COLUMN_WIDTH = 17; // style.css의 --cell + --gap
 const MAX_WEEKS = 53;
 const MONTH_LABEL_COLUMNS = 2;
+const MAX_SUGGESTIONS = 5;
 // 하루에 쓴 글자 수가 이 값 이상일 때마다 잔디가 한 단계씩 진해진다.
 const LEVEL_LENGTHS = [1, 150, 400, 800];
 const ARROW_DAYS = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
@@ -13,6 +14,7 @@ let today = toKey(new Date());
 let selected = today;
 let editing = null; // 편집 중인 글 { id, date }. 새 글이면 id가 없다.
 let removeArmed = false;
+let highlighted = 0; // 제목 추천 목록에서 고른 줄
 
 function toKey(date) {
   const pad = (number) => String(number).padStart(2, '0');
@@ -44,8 +46,12 @@ function countStreak(dates) {
   return streak;
 }
 
-// 같은 책을 여러 번 기록해도 한 권으로 센다. 띄어쓰기와 대소문자 차이는 무시한다.
-const countBooks = () => new Set(reports.map(({ title }) => title.normalize('NFC').replace(/\s+/g, '').toLowerCase())).size;
+// 같은 책인지 비교할 때 쓴다. 띄어쓰기와 대소문자 차이는 무시한다.
+// 한글을 자모로 풀어(NFD) '어리'까지만 입력해도 '어린 왕자'와 맞게 한다.
+const toBookKey = (title) => title.normalize('NFD').replace(/\s+/g, '').toLowerCase();
+
+// 같은 책을 여러 번 기록해도 한 권으로 센다.
+const countBooks = () => new Set(reports.map(({ title }) => toBookKey(title))).size;
 
 function renderSummary(dates) {
   const strong = (text) => Object.assign(document.createElement('strong'), { textContent: text });
@@ -137,6 +143,54 @@ function showLength() {
   $('length').textContent = `${$('body').value.trim().length}자`;
 }
 
+// 입력한 글자로 시작하는 책을 먼저, 그다음 중간에 들어 있는 책을 최근에 쓴 순서로 찾는다.
+function findSuggestions(input) {
+  const typed = toBookKey(input);
+  if (!typed) return [];
+  const titles = new Map();
+  for (const { title } of [...reports].sort((a, b) => b.date.localeCompare(a.date))) {
+    const key = toBookKey(title);
+    if (key.includes(typed) && !titles.has(key)) titles.set(key, title);
+  }
+  // 이미 다 입력한 제목은 추천할 필요가 없다.
+  if (titles.get(typed) === input.trim()) titles.delete(typed);
+  const startsFirst = ([a], [b]) => b.startsWith(typed) - a.startsWith(typed);
+  return [...titles].sort(startsFirst).slice(0, MAX_SUGGESTIONS).map(([, title]) => title);
+}
+
+function highlight(index) {
+  const items = [...$('suggestions').children];
+  highlighted = (index + items.length) % items.length;
+  items.forEach((item, position) => item.setAttribute('aria-selected', position === highlighted));
+  $('book').setAttribute('aria-activedescendant', items[highlighted].id);
+}
+
+function closeSuggestions() {
+  $('suggestions').hidden = true;
+  $('book').setAttribute('aria-expanded', false);
+  $('book').removeAttribute('aria-activedescendant');
+}
+
+function showSuggestions() {
+  const titles = findSuggestions($('book').value);
+  if (!titles.length) return closeSuggestions();
+  $('suggestions').replaceChildren(...titles.map((title, index) => {
+    const item = Object.assign(document.createElement('li'), { id: `suggestion-${index}`, textContent: title, title });
+    item.setAttribute('role', 'option');
+    return item;
+  }));
+  $('suggestions').hidden = false;
+  $('book').setAttribute('aria-expanded', true);
+  highlight(0);
+}
+
+function acceptSuggestion(title) {
+  $('book').value = title;
+  $('book').dispatchEvent(new Event('input', { bubbles: true })); // 초안에도 저장한다.
+  closeSuggestions();
+  $('pages').focus();
+}
+
 function disarmRemove() {
   removeArmed = false;
   $('remove').textContent = '삭제';
@@ -151,6 +205,7 @@ function openEditor(report) {
   $('body').value = body;
   $('editor-date').textContent = formatDate(report.date);
   $('error').textContent = '';
+  closeSuggestions();
   $('book').readOnly = readOnly;
   $('pages').readOnly = readOnly;
   $('pages').hidden = readOnly && !pages;
@@ -198,6 +253,24 @@ $('cells').addEventListener('keydown', (event) => {
 });
 $('write').addEventListener('click', () => openEditor({ date: selected }));
 $('back').addEventListener('click', closeEditor);
+
+$('book').addEventListener('input', showSuggestions);
+$('book').addEventListener('blur', closeSuggestions);
+$('book').addEventListener('keydown', (event) => {
+  // 한글을 조합하는 중의 Enter는 글자를 확정하는 키이므로 넘긴다.
+  if ($('suggestions').hidden || event.isComposing) return;
+  if (event.key === 'ArrowDown') highlight(highlighted + 1);
+  else if (event.key === 'ArrowUp') highlight(highlighted - 1);
+  else if (event.key === 'Enter') acceptSuggestion($('suggestions').children[highlighted].textContent);
+  else if (event.key === 'Escape') closeSuggestions();
+  else return;
+  event.preventDefault();
+});
+// 누르는 순간 제목 칸이 초점을 잃으면 목록이 먼저 닫히므로 막는다.
+$('suggestions').addEventListener('mousedown', (event) => event.preventDefault());
+$('suggestions').addEventListener('click', ({ target }) => {
+  if (target.matches('li')) acceptSuggestion(target.textContent);
+});
 
 $('editor').addEventListener('input', () => {
   localStorage.setItem(draftKey(), JSON.stringify({ title: $('book').value, pages: $('pages').value, body: $('body').value }));
