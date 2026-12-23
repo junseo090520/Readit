@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>독후감 잔디</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>독후감 잔디</h1>
+    <button id="pin" type="button" aria-pressed="false">맨 앞에 고정</button>
+  </header>
+
+  <main id="home">
+    <p id="summary"></p>
+    <div id="grass">
+      <div id="months" aria-hidden="true"></div>
+      <div id="cells"></div>
+    </div>
+    <section id="day">
+      <div id="day-head">
+        <h2 id="day-title"></h2>
+        <button id="write" type="button">독후감 쓰기</button>
+      </div>
+      <ul id="day-list"></ul>
+    </section>
+  </main>
+
+  <form id="editor" hidden>
+    <div id="editor-head">
+      <button id="back" type="button">← 잔디</button>
+      <span id="editor-date"></span>
+    </div>
+    <input id="book" type="text" placeholder="책 제목" aria-label="책 제목" maxlength="200" autocomplete="off">
+    <textarea id="body" placeholder="읽고 나서 든 생각을 적어 보세요" aria-label="독후감" spellcheck="false"></textarea>
+    <p id="error" role="alert"></p>
+    <div id="editor-foot">
+      <span id="length"></span>
+      <button id="remove" type="button">삭제</button>
+      <button id="save" type="submit">저장</button>
+    </div>
+  </form>
+  <script src="app.js"></script>
+</body>
+</html>

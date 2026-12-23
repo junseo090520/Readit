@@ -1,0 +1,17 @@
+{
+  "name": "bookgrass",
+  "version": "0.1.0",
+  "description": "독후감을 쓴 날이 잔디처럼 채워지는 바탕화면 위젯",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  }
+}
