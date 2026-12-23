@@ -78,8 +78,11 @@ h2 { font-size: 14px; }
 #back, #remove { padding: 3px 8px; margin-left: -8px; }
 #back:hover, #remove:hover { background: rgba(110, 85, 0, 0.1); }
 #remove { color: #97341f; }
-#book, #body { width: 100%; border: 0; background: none; outline-offset: 3px; user-select: text; }
-#book { padding: 3px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+#book-row { display: flex; gap: 10px; border-bottom: 1px solid var(--line); }
+#book, #pages, #body { width: 100%; border: 0; background: none; outline-offset: 3px; user-select: text; }
+#book, #pages { padding: 3px 0; }
+#book { flex: 1; min-width: 0; font-weight: 700; }
+#pages { width: 84px; text-align: right; }
 #body { flex: 1; min-height: 0; resize: none; outline: none; }
 #error { color: #97341f; font-size: 12px; }
 #error:empty { display: none; }

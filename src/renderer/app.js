@@ -92,7 +92,7 @@ function renderDay() {
   $('write').hidden = selected !== today;
   $('day-title').textContent = selected === today ? `오늘, ${formatDate(selected)}` : formatDate(selected);
   const items = reports.filter((report) => report.date === selected).map((report) => {
-    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: report.title });
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: report.pages ? `${report.title} · ${report.pages}쪽` : report.title });
     button.addEventListener('click', () => openEditor(report));
     const item = document.createElement('li');
     item.append(button);
@@ -142,12 +142,15 @@ function disarmRemove() {
 function openEditor(report) {
   editing = { id: report.id, date: report.date };
   const readOnly = report.date !== today;
-  const { title = '', body = '' } = (readOnly ? null : readDraft()) ?? report;
+  const { title = '', pages = '', body = '' } = (readOnly ? null : readDraft()) ?? report;
   $('book').value = title;
+  $('pages').value = pages;
   $('body').value = body;
   $('editor-date').textContent = formatDate(report.date);
   $('error').textContent = '';
   $('book').readOnly = readOnly;
+  $('pages').readOnly = readOnly;
+  $('pages').hidden = readOnly && !pages;
   $('body').readOnly = readOnly;
   $('save').hidden = readOnly;
   $('remove').hidden = readOnly || !report.id;
@@ -194,7 +197,7 @@ $('write').addEventListener('click', () => openEditor({ date: selected }));
 $('back').addEventListener('click', closeEditor);
 
 $('editor').addEventListener('input', () => {
-  localStorage.setItem(draftKey(), JSON.stringify({ title: $('book').value, body: $('body').value }));
+  localStorage.setItem(draftKey(), JSON.stringify({ title: $('book').value, pages: $('pages').value, body: $('body').value }));
   $('error').textContent = '';
   disarmRemove();
   showLength();
@@ -209,7 +212,7 @@ $('editor').addEventListener('submit', (event) => {
     (title ? $('body') : $('book')).focus();
     return;
   }
-  const report = { id: editing.id, title, body };
+  const report = { id: editing.id, title, pages: $('pages').value, body };
   finishEditing(() => api.saveReport(report));
 });
 $('editor').addEventListener('keydown', (event) => {
