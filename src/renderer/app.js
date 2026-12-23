@@ -10,10 +10,12 @@ const LEVEL_LENGTHS = [1, 150, 400, 800];
 const ARROW_DAYS = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
 
 let reports = [];
+let finishedTitles = [];
 let today = toKey(new Date());
 let selected = today;
 let editing = null; // 편집 중인 글 { id, date }. 새 글이면 id가 없다.
 let removeArmed = false;
+let finishedTouched = false; // 이 글을 쓰면서 '다 읽음'을 직접 눌렀는지
 let highlighted = 0; // 제목 추천 목록에서 고른 줄
 
 function toKey(date) {
@@ -49,6 +51,14 @@ function countStreak(dates) {
 // 같은 책인지 비교할 때 쓴다. 띄어쓰기와 대소문자 차이는 무시한다.
 // 한글을 자모로 풀어(NFD) '어리'까지만 입력해도 '어린 왕자'와 맞게 한다.
 const toBookKey = (title) => title.normalize('NFD').replace(/\s+/g, '').toLowerCase();
+
+const isFinished = (title) => finishedTitles.some((item) => toBookKey(item) === toBookKey(title));
+
+async function setFinished(title, finished) {
+  if (isFinished(title) === finished) return;
+  const others = finishedTitles.filter((item) => toBookKey(item) !== toBookKey(title));
+  finishedTitles = await api.saveFinished(finished ? [...others, title] : others);
+}
 
 // 같은 책을 여러 번 기록해도 한 권으로 센다.
 const countBooks = () => new Set(reports.map(({ title }) => toBookKey(title))).size;
@@ -143,14 +153,14 @@ function showLength() {
   $('length').textContent = `${$('body').value.trim().length}자`;
 }
 
-// 입력한 글자로 시작하는 책을 먼저, 그다음 중간에 들어 있는 책을 최근에 쓴 순서로 찾는다.
+// 입력한 글자로 시작하는 책을 먼저, 그다음 중간에 들어 있는 책을 최근에 쓴 순서로 찾는다. 다 읽은 책은 뺀다.
 function findSuggestions(input) {
   const typed = toBookKey(input);
   if (!typed) return [];
   const titles = new Map();
   for (const { title } of [...reports].sort((a, b) => b.date.localeCompare(a.date))) {
     const key = toBookKey(title);
-    if (key.includes(typed) && !titles.has(key)) titles.set(key, title);
+    if (key.includes(typed) && !titles.has(key) && !isFinished(title)) titles.set(key, title);
   }
   // 이미 다 입력한 제목은 추천할 필요가 없다.
   if (titles.get(typed) === input.trim()) titles.delete(typed);
@@ -199,7 +209,9 @@ function disarmRemove() {
 function openEditor(report) {
   editing = { id: report.id, date: report.date };
   const readOnly = report.date !== today;
-  const { title = '', pages = '', body = '' } = (readOnly ? null : readDraft()) ?? report;
+  const { title = '', pages = '', body = '', finished } = (readOnly ? null : readDraft()) ?? report;
+  finishedTouched = finished !== undefined;
+  $('finished').checked = finished ?? isFinished(title);
   $('book').value = title;
   $('pages').value = pages;
   $('body').value = body;
@@ -254,7 +266,21 @@ $('cells').addEventListener('keydown', (event) => {
 $('write').addEventListener('click', () => openEditor({ date: selected }));
 $('back').addEventListener('click', closeEditor);
 
-$('book').addEventListener('input', showSuggestions);
+$('book').addEventListener('input', () => {
+  showSuggestions();
+  if (!finishedTouched) $('finished').checked = isFinished($('book').value);
+});
+$('finished').addEventListener('input', async () => {
+  finishedTouched = true;
+  // 지난 글에는 저장 버튼이 없으므로 누르는 즉시 반영한다.
+  if (!$('body').readOnly) return;
+  try {
+    await setFinished($('book').value, $('finished').checked);
+  } catch {
+    $('error').textContent = '다 읽음 표시를 저장하지 못했어요.';
+    $('finished').checked = isFinished($('book').value);
+  }
+});
 $('book').addEventListener('blur', closeSuggestions);
 $('book').addEventListener('keydown', (event) => {
   // 한글을 조합하는 중의 Enter는 글자를 확정하는 키이므로 넘긴다.
@@ -273,7 +299,13 @@ $('suggestions').addEventListener('click', ({ target }) => {
 });
 
 $('editor').addEventListener('input', () => {
-  localStorage.setItem(draftKey(), JSON.stringify({ title: $('book').value, pages: $('pages').value, body: $('body').value }));
+  if ($('body').readOnly) return;
+  localStorage.setItem(draftKey(), JSON.stringify({
+    title: $('book').value,
+    pages: $('pages').value,
+    body: $('body').value,
+    finished: finishedTouched ? $('finished').checked : undefined,
+  }));
   $('error').textContent = '';
   disarmRemove();
   showLength();
@@ -289,7 +321,11 @@ $('editor').addEventListener('submit', (event) => {
     return;
   }
   const report = { id: editing.id, title, pages: $('pages').value, body };
-  finishEditing(() => api.saveReport(report));
+  const finished = $('finished').checked;
+  finishEditing(async () => {
+    await setFinished(title, finished);
+    return api.saveReport(report);
+  });
 });
 $('editor').addEventListener('keydown', (event) => {
   if (event.ctrlKey && event.key.toLowerCase() === 's') {
@@ -326,6 +362,6 @@ setInterval(() => {
 new ResizeObserver(() => { if (!editing) render(); }).observe($('grass'));
 
 (async () => {
-  [reports] = await Promise.all([api.listReports(), api.getPinned().then(showPinned)]);
+  [reports, finishedTitles] = await Promise.all([api.listReports(), api.listFinished(), api.getPinned().then(showPinned)]);
   render();
 })();

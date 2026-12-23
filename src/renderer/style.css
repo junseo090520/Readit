@@ -72,10 +72,14 @@ h2 { font-size: 14px; }
 
 #editor { gap: 7px; }
 #editor-head, #editor-foot { display: flex; align-items: center; gap: 8px; }
+#editor-foot { flex-wrap: wrap; }
+#finished-label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+#finished { margin: 0; accent-color: var(--leaf); }
 #editor-date, #length { color: var(--ink-soft); font-size: 12px; }
 #editor-date { margin-left: auto; }
 #length { margin-right: auto; }
-#back, #remove { padding: 3px 8px; margin-left: -8px; }
+#back, #remove { padding: 3px 8px; }
+#back { margin-left: -8px; }
 #back:hover, #remove:hover { background: rgba(20, 80, 85, 0.1); }
 #remove { color: #97341f; }
 #book-row { position: relative; display: flex; gap: 10px; border-bottom: 1px solid var(--line); }
