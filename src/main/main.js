@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, Tray, ipcMain, screen } = require('electron');
 const path = require('node:path');
 const desktopLayer = require('./desktopLayer');
+const finishedStore = require('./finishedStore');
 const jsonFile = require('./jsonFile');
 const reportStore = require('./reportStore');
 const trayIcon = require('./trayIcon');
@@ -120,6 +121,8 @@ function registerIpc() {
   ipcMain.handle('reports:list', () => reportStore.list());
   ipcMain.handle('reports:save', (event, report) => reportStore.save(report));
   ipcMain.handle('reports:remove', (event, id) => reportStore.remove(id));
+  ipcMain.handle('finished:list', () => finishedStore.list());
+  ipcMain.handle('finished:save', (event, titles) => finishedStore.save(titles));
   ipcMain.handle('pin:get', () => settings.pinned === true);
   ipcMain.handle('pin:set', (event, pinned) => {
     updateSettings({ pinned: pinned === true });
@@ -140,6 +143,7 @@ if (!app.requestSingleInstanceLock()) {
     settingsPath = path.join(dataDir, 'settings.json');
     settings = jsonFile.read(settingsPath, (value) => value !== null && typeof value === 'object', {});
     reportStore.load(path.join(dataDir, 'reports.json'));
+    finishedStore.load(path.join(dataDir, 'finished.json'));
     registerIpc();
     tray = new Tray(trayIcon.create());
     tray.setToolTip('Readit');
