@@ -36,8 +36,9 @@
       <span id="editor-date"></span>
     </div>
     <div id="book-row">
-      <input id="book" type="text" placeholder="책 제목" aria-label="책 제목" maxlength="200" autocomplete="off">
+      <input id="book" type="text" placeholder="책 제목" aria-label="책 제목" maxlength="200" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
       <input id="pages" type="text" placeholder="페이지" aria-label="페이지 (예: 120 또는 35-80)" title="예: 120 또는 35-80" maxlength="13" autocomplete="off">
+      <ul id="suggestions" role="listbox" aria-label="전에 읽은 책" hidden></ul>
     </div>
     <textarea id="body" placeholder="읽고 나서 든 생각을 적어 보세요" aria-label="독후감" spellcheck="false"></textarea>
     <p id="error" role="alert"></p>

@@ -78,10 +78,25 @@ h2 { font-size: 14px; }
 #back, #remove { padding: 3px 8px; margin-left: -8px; }
 #back:hover, #remove:hover { background: rgba(20, 80, 85, 0.1); }
 #remove { color: #97341f; }
-#book-row { display: flex; gap: 10px; border-bottom: 1px solid var(--line); }
+#book-row { position: relative; display: flex; gap: 10px; border-bottom: 1px solid var(--line); }
 #book, #pages, #body { width: 100%; border: 0; background: none; outline-offset: 3px; user-select: text; }
 #book, #pages { padding: 3px 0; }
 #book { flex: 1; min-width: 0; font-weight: 700; }
+#suggestions {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(20, 70, 75, 0.18);
+}
+#suggestions li { padding: 3px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+#suggestions li[aria-selected='true'] { background: var(--band); }
 #pages { width: 84px; text-align: right; }
 #body { flex: 1; min-height: 0; resize: none; outline: none; }
 #error { color: #97341f; font-size: 12px; }
