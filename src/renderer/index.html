@@ -35,7 +35,10 @@
       <button id="back" type="button">← 잔디</button>
       <span id="editor-date"></span>
     </div>
-    <input id="book" type="text" placeholder="책 제목" aria-label="책 제목" maxlength="200" autocomplete="off">
+    <div id="book-row">
+      <input id="book" type="text" placeholder="책 제목" aria-label="책 제목" maxlength="200" autocomplete="off">
+      <input id="pages" type="text" placeholder="페이지" aria-label="페이지 (예: 120 또는 35-80)" title="예: 120 또는 35-80" maxlength="13" autocomplete="off">
+    </div>
     <textarea id="body" placeholder="읽고 나서 든 생각을 적어 보세요" aria-label="독후감" spellcheck="false"></textarea>
     <p id="error" role="alert"></p>
     <div id="editor-foot">
