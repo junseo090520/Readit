@@ -1,4 +1,4 @@
-# 독후감 잔디 (BookGrass)
+# Readit
 
 독후감을 쓴 날이 GitHub 잔디처럼 채워지는 포스트잇 모양의 Windows 바탕화면 위젯입니다.
 
@@ -16,4 +16,4 @@ npm start
 - 하루에 쓴 글자 수가 1, 150, 400, 800자를 넘을 때마다 색이 진해집니다. 기준은 `src/renderer/app.js`의 `LEVEL_LENGTHS`입니다.
 - 숨기기, 자동 실행, 종료는 작업 표시줄 오른쪽의 잔디 아이콘을 우클릭하면 나옵니다.
 
-독후감은 `문서/BookGrass/reports.json`에 저장되며, 외부로 보내지 않습니다.
+독후감은 `문서/Readit/reports.json`에 저장되며, 외부로 보내지 않습니다.

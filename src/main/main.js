@@ -60,7 +60,7 @@ function createWidget() {
     ...start,
     minWidth: MIN_SIZE.width,
     minHeight: MIN_SIZE.height,
-    title: '독후감 잔디',
+    title: 'Readit',
     frame: false,
     show: false,
     skipTaskbar: true,
@@ -136,13 +136,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => { /* 트레이에서 종료할 때까지 계속 실행한다 */ });
   app.whenReady().then(() => {
     // 독후감을 사용자가 직접 찾고 백업할 수 있게 문서 폴더에 둔다.
-    const dataDir = app.commandLine.getSwitchValue('data-dir') || path.join(app.getPath('documents'), 'BookGrass');
+    const dataDir = app.commandLine.getSwitchValue('data-dir') || path.join(app.getPath('documents'), 'Readit');
     settingsPath = path.join(dataDir, 'settings.json');
     settings = jsonFile.read(settingsPath, (value) => value !== null && typeof value === 'object', {});
     reportStore.load(path.join(dataDir, 'reports.json'));
     registerIpc();
     tray = new Tray(trayIcon.create());
-    tray.setToolTip('독후감 잔디');
+    tray.setToolTip('Readit');
     tray.on('click', showWidget);
     refreshTrayMenu();
     createWidget();
