@@ -44,10 +44,13 @@ function countStreak(dates) {
   return streak;
 }
 
+// 같은 책을 여러 번 기록해도 한 권으로 센다. 띄어쓰기와 대소문자 차이는 무시한다.
+const countBooks = () => new Set(reports.map(({ title }) => title.normalize('NFC').replace(/\s+/g, '').toLowerCase())).size;
+
 function renderSummary(dates) {
   const strong = (text) => Object.assign(document.createElement('strong'), { textContent: text });
   const streak = countStreak(dates);
-  $('summary').replaceChildren('지금까지 ', strong(`${reports.length}편`), ...(streak ? [' · ', strong(`${streak}일`), ' 연속'] : []));
+  $('summary').replaceChildren('지금까지 ', strong(`${countBooks()}권`), ...(streak ? [' · ', strong(`${streak}일`), ' 연속'] : []));
 }
 
 function renderGrass(lengths) {
